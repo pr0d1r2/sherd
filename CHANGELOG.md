@@ -101,8 +101,8 @@ errors exit `2`, and `--help`/`--version` exit `0`.
   0.7.5). A cross-node citation must stay backticked and namespaced
   (`` `api:T7` ``): written bare, `api:T7` is checked as a local `T7`, as
   `api:V2` already was. A backticked suffixed cross-node citation
-  (`` `api:V2a` ``) is not checked yet: sherd's cross-node resolution does
-  not accept the suffix. microlith 0.7.6 depends on clap, which sherd
+  (`` `api:V2a` ``) is checked too, and a dangling one is reported (#187).
+  microlith 0.7.6 depends on clap, which sherd
   already builds, so the lock gains no new crate.
 - `wave` resolves a script call written as `$VAR/<path>.sh`, where the
   script never binds `VAR` (an argument or the environment), to `<path>.sh`
