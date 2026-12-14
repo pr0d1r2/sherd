@@ -166,10 +166,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796724844,
-        "narHash": "sha256-YSP8+eiCC12N3XClhm+BdLLiT7GxjJfxj3tNArOhFqY=",
+        "lastModified": 1796897970,
+        "narHash": "sha256-TPm3k7TJ3B3+gZ74YqAARX8Auw6wxFl7l1FQ+iqCOqc=",
         "ref": "main",
-        "rev": "7218e92edd2791b9b7a34fe07e998582d772e990",
+        "rev": "4636d704481d87a372954d93902be1eb6cf6d764",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pr0d1r2/nix-hk"
@@ -236,10 +236,10 @@
         "sherd": "sherd"
       },
       "locked": {
-        "lastModified": 1796887492,
-        "narHash": "sha256-u0XOu2n/+mpamYAqHm/IhQ0n9ftdYPbovxO8GxkCc6E=",
+        "lastModified": 1797017370,
+        "narHash": "sha256-cBTrSxfNIEeDvtFPKhS+URBnFVb64K4TYDdLE+76P04=",
         "ref": "main",
-        "rev": "aad9a5706e6355e4b486d50916f2d4676f8e3ad7",
+        "rev": "055a5b772bc5c19eb24aaee455186e7b2a617269",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pr0d1r2/pklith"
