@@ -166,10 +166,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796897970,
-        "narHash": "sha256-TPm3k7TJ3B3+gZ74YqAARX8Auw6wxFl7l1FQ+iqCOqc=",
+        "lastModified": 1797329395,
+        "narHash": "sha256-jl0WTw9VPwpa2FaoohjsSdOQXyZDxCBrgN4eKiPliyI=",
         "ref": "main",
-        "rev": "4636d704481d87a372954d93902be1eb6cf6d764",
+        "rev": "471e6823725145ad5a16c3f0d3243aef1f784f95",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pr0d1r2/nix-hk"
@@ -183,11 +183,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1796961681,
-        "narHash": "sha256-qKfKNbrQdLlr6oLhAnLBy0DauTxLahtUDAolnDLX+2s=",
+        "lastModified": 1797130576,
+        "narHash": "sha256-VF1GXjoHL7E8uEAtH7E1kifVnG+5x0iG4a144mY6tYk=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "d80303f81960ce9fb2a936d5346dc2d84b847b6f",
+        "rev": "5a607ee6fd01420237a0a0158d684219b2244c5f",
         "type": "github"
       },
       "original": {
@@ -202,10 +202,10 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797233083,
-        "narHash": "sha256-hjA53oi3sb0f4wBhSyYt4NyZ6L9akyjb1BhQldy+IJc=",
+        "lastModified": 1797324056,
+        "narHash": "sha256-V1YZ7PN96XAwjfF4Y+Lue7WWTM/UM+q7emObHNBem3Y=",
         "ref": "main",
-        "rev": "1f07a6ad59552e60b85c98b9656f40a1343aadae",
+        "rev": "fc049af1c7fbf96cd340d64fb15637ae137df9f7",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pr0d1r2/nixpkgs-lock"
@@ -236,10 +236,10 @@
         "sherd": "sherd"
       },
       "locked": {
-        "lastModified": 1797017370,
-        "narHash": "sha256-cBTrSxfNIEeDvtFPKhS+URBnFVb64K4TYDdLE+76P04=",
+        "lastModified": 1797329319,
+        "narHash": "sha256-QUL/C1nvgYiy4nqz3N9bbmcS2TZky4ISxSRZsohkYkg=",
         "ref": "main",
-        "rev": "055a5b772bc5c19eb24aaee455186e7b2a617269",
+        "rev": "f64a382da45e29ac04c0d9071e8c0e106a3d3ee2",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pr0d1r2/pklith"
