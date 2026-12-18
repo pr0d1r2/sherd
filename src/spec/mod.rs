@@ -235,10 +235,15 @@ fn citation_at(line: &str, colon: usize) -> Option<(String, String)> {
         .chars()
         .take_while(char::is_ascii_alphanumeric)
         .collect();
-    let mut rest = id.chars();
-    if !matches!(rest.next(), Some(k) if "VBTRIC".contains(k))
-        || id.len() < 2
-        || !rest.all(|d| d.is_ascii_digit())
+    let mut chars = id.chars();
+    // `V2a`: the kind letter, digits, then at most one lowercase suffix.
+    let tail = id.get(1..)?;
+    let digits = tail
+        .strip_suffix(|c: char| c.is_ascii_lowercase())
+        .unwrap_or(tail);
+    if !matches!(chars.next(), Some(k) if "VBTRIC".contains(k))
+        || digits.is_empty()
+        || !digits.chars().all(|d| d.is_ascii_digit())
     {
         return None;
     }

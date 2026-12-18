@@ -197,6 +197,32 @@ fn a_citation_fails_on_a_missing_node_and_on_a_missing_row()
     Ok(())
 }
 
+/// A SUFFIXED cross-node citation is checked like a plain one: a planted
+/// `api:V9z` is reported, a real `api:V2a` is not.
+#[test]
+fn a_suffixed_citation_resolves_or_dangles() -> Result<(), String> {
+    let r = crate::testrepo::TestRepo::new("cli-suffixed-citations")?;
+    r.write(
+        "api/SPEC.md",
+        "# SPEC\n\n## \u{a7}V INVARIANTS\n\nV2: base.\nV2a: a rider.\n",
+    )?;
+    let text = "V1: see `api:V2a` and `api:V9z`\n";
+    r.write(
+        "SPEC.md",
+        &format!("# SPEC\n\n## \u{a7}V INVARIANTS\n\n{text}"),
+    )?;
+    r.commit("one live suffixed link and one dead")?;
+    let found = dangling_citations(r.path(), text);
+    assert_eq!(found.len(), 1, "only V9z dangles: {found:?}");
+    assert!(
+        found
+            .iter()
+            .any(|f| f.contains("`api:V9z` resolves to no row")),
+        "{found:?}"
+    );
+    Ok(())
+}
+
 /// `review` on a commit that adds a STUB, so the findings loop runs.
 ///
 /// The printing branch only executes when there is something to print,
