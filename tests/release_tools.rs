@@ -7,6 +7,18 @@ fn read(rel: &str) -> String {
         .unwrap_or_else(|e| panic!("{}: {e}", p.display()))
 }
 
+/// Run `body` only when the suite is running against THIS repository.
+///
+/// The same switch as `crate::testrepo::dogfood`, which an integration test
+/// cannot reach. `hk.pkl` is `exclude`d from the published crate, so on
+/// registry source the step is unanswerable rather than false, and the
+/// test must not run (`SHERD_DOGFOOD`, `.:B42`).
+fn dogfood(body: impl FnOnce()) {
+    if std::env::var_os("SHERD_DOGFOOD").is_some() {
+        body();
+    }
+}
+
 /// The text of the `release-tools` step, up to the next step.
 fn step() -> String {
     let hk = read("hk.pkl");
@@ -19,17 +31,21 @@ fn step() -> String {
 
 #[test]
 fn step_runs_cargo_release_and_triggers_on_files_that_can_remove_it() {
-    let s = step();
-    assert!(s.contains("cargo release --version"), "{s}");
-    for f in ["flake.nix", "flake.lock", "release.toml"] {
-        assert!(s.contains(&format!("\"{f}\"")), "glob misses {f}: {s}");
-    }
+    dogfood(|| {
+        let s = step();
+        assert!(s.contains("cargo release --version"), "{s}");
+        for f in ["flake.nix", "flake.lock", "release.toml"] {
+            assert!(s.contains(&format!("\"{f}\"")), "glob misses {f}: {s}");
+        }
+    });
 }
 
 #[test]
 fn step_guards_the_tools_the_hook_alone_runs() {
-    let s = step();
-    assert!(s.contains("cargo-release") && s.contains("nix"), "{s}");
+    dogfood(|| {
+        let s = step();
+        assert!(s.contains("cargo-release") && s.contains("nix"), "{s}");
+    });
 }
 
 #[test]
