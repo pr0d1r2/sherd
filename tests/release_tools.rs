@@ -19,14 +19,36 @@ fn dogfood(body: impl FnOnce()) {
     }
 }
 
-/// The text of the `release-tools` step, up to the next step.
+/// The text of the `release-tools` step, up to its own closing brace.
+///
+/// Bounded by the step itself, not by the name of the step after it: a
+/// slice that runs on to the end of `hk.pkl` matches every word below
+/// somewhere.
 fn step() -> String {
     let hk = read("hk.pkl");
     let at = hk
         .find("[\"release-tools\"]")
         .expect("hk.pkl has no `release-tools` step (B40)");
     let rest = &hk[at..];
-    rest[..rest.find("  [\"taplo\"]").unwrap_or(rest.len())].to_string()
+    let end = rest
+        .find("\n  }")
+        .expect("the `release-tools` step is not closed");
+    rest[..end].to_string()
+}
+
+/// The tools the step's `for t in ...;` loop puts through `command -v`.
+///
+/// Parsed, not searched: `nix` is a substring of `flake.nix` in the glob
+/// and of `nix develop` in the message, so `contains("nix")` held with
+/// `nix` dropped from the loop.
+fn tools(step: &str) -> Vec<&str> {
+    let at = step
+        .find("for t in ")
+        .unwrap_or_else(|| panic!("no `for t in` loop: {step}"));
+    let list = &step[at + "for t in ".len()..];
+    list[..list.find(';').unwrap_or(list.len())]
+        .split_whitespace()
+        .collect()
 }
 
 #[test]
@@ -44,7 +66,10 @@ fn step_runs_cargo_release_and_triggers_on_files_that_can_remove_it() {
 fn step_guards_the_tools_the_hook_alone_runs() {
     dogfood(|| {
         let s = step();
-        assert!(s.contains("cargo-release") && s.contains("nix"), "{s}");
+        let t = tools(&s);
+        for tool in ["cargo-release", "nix"] {
+            assert!(t.contains(&tool), "{tool} not in {t:?}: {s}");
+        }
     });
 }
 
