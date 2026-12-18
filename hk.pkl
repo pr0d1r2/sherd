@@ -319,6 +319,17 @@ local fast = new Mapping<String, Step> {
     glob = List("**/Cargo.toml", ".cargo/config.toml")
     check = "command -v cargo-deployment-target >/dev/null 2>&1 || { echo 'hk: cargo-deployment-target is not on PATH -- re-enter the dev shell (`nix develop`, or `direnv reload`). This is a MISSING TOOL, not a finding.' >&2; exit 1; }; cargo-deployment-target"
   }
+  // The tools only a RELEASE uses (B40, V128). `5093642` removed
+  // `pkgs.cargo-release` from the dev shell and every gate stayed green,
+  // because no step ran it; the first `cargo release hook` after the 0.6.0
+  // PR merged said `no such command: release`. This runs it, so the commit
+  // that removes it is the one that fails. The glob is the files that can
+  // remove the tool. `nix` is checked too: `cargo-universal` below reaches
+  // pklith through `nix run`, not through the dev shell.
+  ["release-tools"] {
+    glob = List("flake.nix", "flake.lock", "release.toml")
+    check = "for t in cargo-release nix; do command -v $t >/dev/null 2>&1 || { echo \"hk: $t is not on PATH -- the release needs it (release.toml, the release hk set). Re-enter the dev shell (nix develop, or direnv reload); if it is still missing, flake.nix dropped it (B40).\" >&2; exit 1; }; done; cargo release --version >/dev/null || { echo 'hk: cargo release --version failed -- the release tail cannot run (B40).' >&2; exit 1; }"
+  }
   ["taplo"] {
     glob = List("**/*.toml")
     exclude = List("pkl/**")
