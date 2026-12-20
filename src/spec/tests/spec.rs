@@ -43,6 +43,22 @@ fn a_citation_carries_the_node_path_it_names() {
     );
 }
 
+/// #187: an id is microlith's grammar -- kind letter, digits, at most one
+/// lowercase suffix. `api:V2a` is a citation `check` resolves; anything
+/// wider is prose, so it is neither resolved nor reported.
+#[test]
+fn a_suffixed_id_is_a_citation_and_nothing_wider_is() {
+    assert_eq!(
+        citations("V1: see `api:V2a`"),
+        vec![Citation {
+            owner: "api".into(),
+            id: "V2a".into(),
+            line: 1
+        }]
+    );
+    assert!(citations("V1: `api:V2ab` `api:V2A` `api:Va` `api:V`").is_empty());
+}
+
 /// The foreign form uses a SLASH and is not a citation into this tree:
 /// `microlith/V14` names a rule in another repository, which this tree
 /// cannot resolve and must never rewrite.
