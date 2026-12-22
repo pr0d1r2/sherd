@@ -365,3 +365,20 @@ fn a_why_file_missing_a_rule_fails_check() -> Result<(), String> {
     assert_eq!(check(r.path()), ExitCode::SUCCESS);
     Ok(())
 }
+
+/// `src/fed:V9`: a finished row's advisory names the action that clears
+/// it, not only the verdict (#184), and an archive stub stays silent.
+#[test]
+fn a_done_row_advisory_names_the_archive_action() {
+    let text = "## \u{a7}T TASKS\n\nid|status|task|cites\n\
+                T1|x|parse per error|-\n\
+                T2|x|ARCHIVED to SPEC-ARCHIVE.md|-\n";
+    let said: Vec<String> = done_findings(Path::new("SPEC.md"), text)
+        .into_iter()
+        .map(|f| f.message)
+        .collect();
+    let want = "T1 is done -- `parse per error` is history, and \u{a7}T \
+                states remaining work; run `mth archive` to move its text \
+                to SPEC-ARCHIVE.md and keep the stub (advisory)";
+    assert_eq!(said, [want]);
+}

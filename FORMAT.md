@@ -31,6 +31,8 @@ V3: DB write ! in transaction
 
 ## §T TASKS
 pipe table. ids monotonic (never reused). status: `x` done / `~` wip / `.` todo.
+finished rows: `mth archive` moves the text of an `x` row to `SPEC-ARCHIVE.md`
+and leaves a stub (id, status, cites), so ids stay unique & citations resolve.
 id|status|task|cites
 T1|.|scaffold repo|-
 T2|.|impl §I.api POST /x|V2
