@@ -340,12 +340,13 @@ mod tests;
 /// turn (`sherd/fed:V9`). Advisory -- some carry a MEASURED result that
 /// belongs in `§R` before the row goes. The finding names the way out.
 pub(super) fn done_findings(path: &Path, text: &str) -> Vec<Finding> {
-    let advice = "run `mth archive` to move its text to SPEC-ARCHIVE.md \
-                  and keep the stub";
+    // `mth archive` defaults to the cwd's SPEC.md, so the advice names this one.
+    let spec = path.display().to_string().replace('\'', r"'\''");
     let msg = |(id, task): (String, String)| {
         let said = format!(
             "{id} is done -- `{task}` is history, and §T states \
-             remaining work; {advice} (advisory)"
+             remaining work; run `mth archive '{spec}'` to move its text to \
+             SPEC-ARCHIVE.md and keep the stub (advisory)"
         );
         Finding::new(path, "sherd/fed:V9", said).advisory()
     };

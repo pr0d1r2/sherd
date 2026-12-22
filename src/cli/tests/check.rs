@@ -373,12 +373,12 @@ fn a_done_row_advisory_names_the_archive_action() {
     let text = "## \u{a7}T TASKS\n\nid|status|task|cites\n\
                 T1|x|parse per error|-\n\
                 T2|x|ARCHIVED to SPEC-ARCHIVE.md|-\n";
-    let said: Vec<String> = done_findings(Path::new("SPEC.md"), text)
+    let said: Vec<String> = done_findings(Path::new("src/fed/SPEC.md"), text)
         .into_iter()
         .map(|f| f.message)
         .collect();
     let want = "T1 is done -- `parse per error` is history, and \u{a7}T \
-                states remaining work; run `mth archive` to move its text \
-                to SPEC-ARCHIVE.md and keep the stub (advisory)";
+                states remaining work; run `mth archive 'src/fed/SPEC.md'` to \
+                move its text to SPEC-ARCHIVE.md and keep the stub (advisory)";
     assert_eq!(said, [want]);
 }
