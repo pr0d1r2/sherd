@@ -1,0 +1,75 @@
+//! `scripts/step-timeout.sh`, the `shell` of every hk step (`.:V129`, `.:B43`):
+//! a hung step must be KILLED, name itself, and exit non-zero.
+//!
+//! A shortened `HK_STEP_TIMEOUT` stands in for the 60 minutes, so a real
+//! `sleep` is killed in two seconds rather than an hour.
+
+use std::path::Path;
+use std::process::{Command, Output};
+
+fn run(limit: &str, body: &str) -> Output {
+    let script = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("scripts")
+        .join("step-timeout.sh");
+    Command::new("bash")
+        .arg(script)
+        .args(["demo", "-c", body])
+        .env("HK_STEP_TIMEOUT", limit)
+        .output()
+        .unwrap_or_else(|e| panic!("cannot run step-timeout.sh: {e}"))
+}
+
+#[test]
+fn a_hung_step_is_killed_red_and_named() {
+    let started = std::time::Instant::now();
+    let out = run("1", "sleep 30");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(started.elapsed().as_secs() < 20, "not killed: {err}");
+    assert_eq!(out.status.code(), Some(124), "{err}");
+    assert!(
+        err.contains("hk: demo exceeded 1s, killed (hung process?)"),
+        "{err}"
+    );
+}
+
+#[test]
+fn a_step_that_finishes_keeps_its_own_exit_code() {
+    assert_eq!(run("60", "true").status.code(), Some(0));
+    assert_eq!(run("60", "exit 3").status.code(), Some(3));
+}
+
+#[test]
+fn a_failing_command_mid_body_still_fails_the_step() {
+    // hk's default shell is `sh -o errexit -c`; the wrapper must not lose it.
+    assert_eq!(run("60", "false; true").status.code(), Some(1));
+}
+
+#[test]
+fn default_bound_is_sixty_minutes() {
+    let script = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("scripts")
+        .join("step-timeout.sh");
+    let text =
+        std::fs::read_to_string(script).unwrap_or_else(|e| panic!("{e}"));
+    assert!(text.contains("${HK_STEP_TIMEOUT:-3600}"), "{text}");
+}
+
+/// `hk.pkl` is `exclude`d from the published crate (`SHERD_DOGFOOD`, `.:B42`).
+#[test]
+fn every_hook_binds_its_steps() {
+    if std::env::var_os("SHERD_DOGFOOD").is_none() {
+        return;
+    }
+    let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("hk.pkl");
+    let hk = std::fs::read_to_string(&p).unwrap_or_else(|e| panic!("{e}"));
+    assert!(
+        hk.contains("scripts/step-timeout.sh"),
+        "no wrapper in hk.pkl"
+    );
+    for line in hk
+        .lines()
+        .filter(|l| l.trim_start().starts_with("steps = "))
+    {
+        assert!(line.contains("bounded("), "unbounded hook: {line}");
+    }
+}
