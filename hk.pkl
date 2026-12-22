@@ -602,6 +602,20 @@ local release = (all) {
   }
 }
 
+/// EVERY step runs under `scripts/step-timeout.sh`, which bounds it at 60
+/// minutes (`.:V129`). hk has no timeout of its own, so a hung process (`.:B43`,
+/// a macOS `_dyld_start` stall) blocked the gate for 48 minutes. Applied here,
+/// once, to the whole set rather than per step, so a step added later is bound
+/// too.
+local function bounded(steps: Mapping<String, Step>): Mapping<String, Step> =
+  new Mapping<String, Step> {
+    for (name, step in steps) {
+      [name] = (step) {
+        shell = "bash scripts/step-timeout.sh \(name) -c"
+      }
+    }
+  }
+
 hooks {
   // `stash = "git"` is correctness, not speed -- without it a partially staged
   // file (`git add -p`) is checked as it looks in the WORKTREE, giving a
@@ -614,22 +628,22 @@ hooks {
   ["pre-commit"] {
     fix = true
     stash = "git"
-    steps = fast
+    steps = bounded(fast)
   }
   ["pre-push"] {
-    steps = all
+    steps = bounded(all)
   }
   // What `hk check` runs -- the entry point for CI and for a by-hand full run.
   ["check"] {
-    steps = all
+    steps = bounded(all)
   }
   ["fix"] {
     fix = true
     stage = true
-    steps = all
+    steps = bounded(all)
   }
   // Not a git hook: `cargo release hook` calls `hk run release` (V126).
   ["release"] {
-    steps = release
+    steps = bounded(release)
   }
 }
