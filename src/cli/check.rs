@@ -152,22 +152,7 @@ pub(super) fn node_findings(
     for (line, msg) in dangling(root, text) {
         out.push(Finding::new(path, "sherd/spec:V7", msg).at(line));
     }
-    // A finished `§T` row is history and every chain pays for it on every
-    // turn (`sherd/fed:V9`). Advisory -- some carry a MEASURED result that
-    // belongs in `§R` before the row goes.
-    for (id, task) in spec::completed_tasks(text) {
-        out.push(
-            Finding::new(
-                path,
-                "sherd/fed:V9",
-                format!(
-                    "{id} is done -- `{task}` is history, and §T states \
-                     remaining work (advisory)"
-                ),
-            )
-            .advisory(),
-        );
-    }
+    out.extend(done_findings(path, text));
     out.extend(federation_findings(node, path, text));
     out.extend(why_findings(node, text));
     out
@@ -350,3 +335,19 @@ pub(super) fn file_ceilings(root: &Path) -> Vec<String> {
 #[cfg(test)]
 #[path = "tests/check.rs"]
 mod tests;
+
+/// A finished `§T` row is history and every chain pays for it on every
+/// turn (`sherd/fed:V9`). Advisory -- some carry a MEASURED result that
+/// belongs in `§R` before the row goes. The finding names the way out.
+pub(super) fn done_findings(path: &Path, text: &str) -> Vec<Finding> {
+    let advice = "run `mth archive` to move its text to SPEC-ARCHIVE.md \
+                  and keep the stub";
+    let msg = |(id, task): (String, String)| {
+        let said = format!(
+            "{id} is done -- `{task}` is history, and §T states \
+             remaining work; {advice} (advisory)"
+        );
+        Finding::new(path, "sherd/fed:V9", said).advisory()
+    };
+    spec::completed_tasks(text).into_iter().map(msg).collect()
+}

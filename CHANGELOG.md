@@ -51,6 +51,12 @@ publish run surfaced two warnings that eleven gate steps had read past
 
 ## [Unreleased]
 
+### Changed
+
+- `fed:V9` advisory names the action that clears it (`mth archive` to
+  `SPEC-ARCHIVE.md`, stub kept), and FORMAT.md says where finished `§T` rows
+  go (#184).
+
 ## [0.6.0] - 2026-11-10
 
 The `0.6` rung: the surface settles. Its two conditions (`SPEC.md` §V114,
