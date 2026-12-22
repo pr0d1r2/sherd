@@ -32,6 +32,17 @@ fn a_hung_step_is_killed_red_and_named() {
     );
 }
 
+/// A TERM would end only the outer `sh`; the child that ignores it would keep
+/// the output pipe open, and `output()` (like hk) would wait the 30s out.
+#[test]
+fn a_child_ignoring_term_is_killed_too() {
+    let started = std::time::Instant::now();
+    let out = run("1", "sh -c 'trap \"\" TERM; exec sleep 30' & wait");
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(started.elapsed().as_secs() < 20, "child survived: {err}");
+    assert_eq!(out.status.code(), Some(124), "{err}");
+}
+
 #[test]
 fn a_step_that_finishes_keeps_its_own_exit_code() {
     assert_eq!(run("60", "true").status.code(), Some(0));
