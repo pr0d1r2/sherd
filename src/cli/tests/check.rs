@@ -382,3 +382,18 @@ fn a_done_row_advisory_names_the_archive_action() {
                 move its text to SPEC-ARCHIVE.md and keep the stub (advisory)";
     assert_eq!(said, [want]);
 }
+
+/// The advised command is pasted into a shell, so a `'` in the spec path
+/// closes the quote and reopens it rather than ending the argument.
+#[test]
+fn a_done_row_advisory_quotes_the_spec_path() {
+    let text = "## \u{a7}T TASKS\n\nid|status|task|cites\nT1|x|ship it|-\n";
+    let said: Vec<String> = done_findings(Path::new("it's/SPEC.md"), text)
+        .into_iter()
+        .map(|f| f.message)
+        .collect();
+    let want = "T1 is done -- `ship it` is history, and \u{a7}T states \
+                remaining work; run `mth archive 'it'\\''s/SPEC.md'` to move \
+                its text to SPEC-ARCHIVE.md and keep the stub (advisory)";
+    assert_eq!(said, [want]);
+}
