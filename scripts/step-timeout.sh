@@ -5,7 +5,10 @@
 # (`.:B43`: 48 minutes in `sherd sync --check`, stuck in `_dyld_start`). This
 # runs the step body under coreutils `timeout`, in the same `sh -o errexit -c`
 # hk would have used, and turns a kill into a red step that names itself.
-# `timeout` exits 124 on expiry, 137 when it had to SIGKILL; neither is 0.
+# SIGKILL at the deadline, to the whole process group: on TERM only the outer
+# `sh` may exit, `timeout` returns, and a TERM-ignoring child lives on holding
+# hk's output pipe, so the gate hangs anyway (`--kill-after` dies with the
+# `sh`). The group kill takes `timeout` too: 137, folded into 124 below.
 #
 # HK_STEP_TIMEOUT (seconds, default 3600) exists for the test, not for a human
 # to raise: 60 minutes is far above the slowest healthy step.
@@ -15,7 +18,7 @@ step=${1:?usage: step-timeout.sh <step> <sh args...>}
 shift
 limit=${HK_STEP_TIMEOUT:-3600}
 
-timeout --kill-after=10 "$limit" sh -o errexit "$@"
+timeout --signal=KILL "$limit" sh -o errexit "$@"
 rc=$?
 if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
   if [ $((limit % 60)) -eq 0 ]; then span="$((limit / 60))m"; else span="${limit}s"; fi
