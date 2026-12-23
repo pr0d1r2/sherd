@@ -78,6 +78,9 @@ fn default_bound_is_sixty_minutes() {
         .arg(script)
         .args(["demo", "-c", "true"])
         .env_remove("HK_STEP_TIMEOUT")
+        // An inherited trace prefix or trace fd would move or reshape the line.
+        .env("PS4", "+ ")
+        .env_remove("BASH_XTRACEFD")
         .output()
         .unwrap_or_else(|e| panic!("cannot run step-timeout.sh: {e}"));
     let err = String::from_utf8_lossy(&out.stderr);
