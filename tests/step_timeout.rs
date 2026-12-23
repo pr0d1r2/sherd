@@ -49,6 +49,17 @@ fn a_step_that_finishes_keeps_its_own_exit_code() {
     assert_eq!(run("60", "exit 3").status.code(), Some(3));
 }
 
+/// A body that exits 124 or 137 before the deadline is not a hung step.
+#[test]
+fn a_body_exiting_124_or_137_keeps_its_status_without_the_timeout_message() {
+    for code in ["124", "137"] {
+        let out = run("60", &format!("exit {code}"));
+        let err = String::from_utf8_lossy(&out.stderr);
+        assert_eq!(out.status.code(), Some(code.parse().unwrap()), "{err}");
+        assert!(!err.contains("exceeded"), "false timeout: {err}");
+    }
+}
+
 #[test]
 fn a_failing_command_mid_body_still_fails_the_step() {
     // hk's default shell is `sh -o errexit -c`; the wrapper must not lose it.

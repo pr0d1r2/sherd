@@ -18,9 +18,11 @@ step=${1:?usage: step-timeout.sh <step> <sh args...>}
 shift
 limit=${HK_STEP_TIMEOUT:-3600}
 
+start=$(date +%s)
 timeout --signal=KILL "$limit" sh -o errexit "$@"
 rc=$?
-if [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; then
+# A body may exit 124 or 137 itself; only a run that reached the deadline is a kill.
+if { [ "$rc" -eq 124 ] || [ "$rc" -eq 137 ]; } && [ $(($(date +%s) - start)) -ge "$limit" ]; then
   if [ $((limit % 60)) -eq 0 ]; then span="$((limit / 60))m"; else span="${limit}s"; fi
   echo "hk: $step exceeded $span, killed (hung process?)" >&2
   exit 124
