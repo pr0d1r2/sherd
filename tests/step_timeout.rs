@@ -96,10 +96,23 @@ fn every_hook_binds_its_steps() {
         hk.contains("scripts/step-timeout.sh"),
         "no wrapper in hk.pkl"
     );
-    for line in hk
-        .lines()
-        .filter(|l| l.trim_start().starts_with("steps = "))
-    {
-        assert!(line.contains("bounded("), "unbounded hook: {line}");
+    // `steps` with any spacing, its value possibly on the next line.
+    let lines: Vec<&str> = hk.lines().map(str::trim).collect();
+    let mut checked = 0;
+    for (i, line) in lines.iter().enumerate() {
+        let Some(rest) = line.strip_prefix("steps") else {
+            continue;
+        };
+        let Some(value) = rest.trim_start().strip_prefix('=') else {
+            continue;
+        };
+        let value = if value.trim().is_empty() {
+            lines.get(i + 1).copied().unwrap_or("")
+        } else {
+            value
+        };
+        checked += 1;
+        assert!(value.contains("bounded("), "unbounded hook: {line}");
     }
+    assert!(checked > 0, "no `steps` declarations found in hk.pkl");
 }
