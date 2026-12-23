@@ -66,14 +66,22 @@ fn a_failing_command_mid_body_still_fails_the_step() {
     assert_eq!(run("60", "false; true").status.code(), Some(1));
 }
 
+/// Runs with `HK_STEP_TIMEOUT` unset and reads the limit the script assigns
+/// (`bash -x` traces `limit=…`), so a stale comment cannot satisfy it.
 #[test]
 fn default_bound_is_sixty_minutes() {
     let script = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("scripts")
         .join("step-timeout.sh");
-    let text =
-        std::fs::read_to_string(script).unwrap_or_else(|e| panic!("{e}"));
-    assert!(text.contains("${HK_STEP_TIMEOUT:-3600}"), "{text}");
+    let out = Command::new("bash")
+        .arg("-x")
+        .arg(script)
+        .args(["demo", "-c", "true"])
+        .env_remove("HK_STEP_TIMEOUT")
+        .output()
+        .unwrap_or_else(|e| panic!("cannot run step-timeout.sh: {e}"));
+    let err = String::from_utf8_lossy(&out.stderr);
+    assert!(err.contains("+ limit=3600\n"), "{err}");
 }
 
 /// `hk.pkl` is `exclude`d from the published crate (`SHERD_DOGFOOD`, `.:B42`).
