@@ -93,8 +93,8 @@ local fast = new Mapping<String, Step> {
     // `src/lens` tests READ them, and `src/lib.rs` reads `Cargo.toml`. A step's
     // glob must name every input its tests read, not just the language they are
     // written in -- else a spec-only commit skips the tests whose whole subject
-    // is the spec.
-    glob = List("**/*.rs", "**/SPEC.md", "Cargo.toml", ".context-limits")
+    // is the spec. `hk.pkl` too: `tests/*.rs` read the gate's own config.
+    glob = List("**/*.rs", "**/SPEC.md", "Cargo.toml", ".context-limits", "hk.pkl")
     // After `lint-debt`, not beside it: both are cargo and both depend on
     // `clippy`, so hk launched them together and `sherd debt`'s nested clippy
     // raced the test build over the target directory (`.:B35`).
