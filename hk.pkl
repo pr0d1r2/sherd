@@ -83,6 +83,10 @@ local fast = new Mapping<String, Step> {
     // the same reason: `pre-commit` runs the fast set in fix mode, so a fix
     // recording whatever it measures files down the ratchet's own teeth.
     fix = "cargo run -q --bin sherd -- debt --record"
+    // `--record` rewrites the informational counts even when no ratchet value
+    // moves; unstaged, that left ` M .lint-debt` after the commit and
+    // conflicted hk's stash restore (`.:B44`).
+    stage = List(".lint-debt")
   }
   ["test"] {
     // SPEC.md and every node's SPEC.md are inputs: `src/spec`, `src/fed` and

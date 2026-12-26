@@ -314,6 +314,6 @@
 # The rest is a whole ratchet's production code plus its tests.
 density 13.4
 shape 8.7
-count 408
-excess 2655
-loc 30324
+count 409
+excess 2652
+loc 30405
