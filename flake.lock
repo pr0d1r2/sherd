@@ -236,10 +236,10 @@
         "sherd": "sherd"
       },
       "locked": {
-        "lastModified": 1798228037,
-        "narHash": "sha256-NuFMszohl0jirwPHHfqOjpR8Ie1LXwoPMrf7XkC6d3A=",
+        "lastModified": 1798437558,
+        "narHash": "sha256-Tk4MTzzXRR98JJBtyrhEgKwtavBXNV9ORHCpUKYvgmI=",
         "ref": "main",
-        "rev": "9512b3d93c45ec01f62ab4ceed27601bcfed2396",
+        "rev": "98a81ebc1adc990d409b078b451a96a6dc1dc9b3",
         "shallow": true,
         "type": "git",
         "url": "https://github.com/pr0d1r2/pklith"
